@@ -1,5 +1,6 @@
 package com.example.techcart.activity
 
+import android.net.Uri
 import android.os.Bundle
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
@@ -57,7 +58,14 @@ class ProductDetailActivity : AppCompatActivity() {
     }
 
     private fun bindData(product: Product) {
-        img.setImageResource(product.imageResId)
+        val imagePath = product.imagePath
+        if (imagePath.startsWith("content://") || imagePath.startsWith("file://")) {
+            img.setImageURI(Uri.parse(imagePath))
+        } else {
+            val resId = imagePath.toIntOrNull() ?: R.mipmap.ic_launcher
+            img.setImageResource(resId)
+        }
+
         name.text = product.name
         price.text = "Rp %,d".format(product.price.toInt()).replace(',', '.')
         rating.rating = product.rating.coerceIn(0f, 5f)

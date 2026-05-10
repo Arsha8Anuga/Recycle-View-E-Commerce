@@ -1,6 +1,7 @@
 package com.example.techcart.adapter
 
 import android.content.Intent
+import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -39,7 +40,12 @@ class ProductAdapter(
     override fun onBindViewHolder(holder: ProductViewHolder, position: Int) {
         val product = productList[position]
 
-        holder.imgProduct.setImageResource(product.imageResId)
+        if (product.imagePath.startsWith("content://") || product.imagePath.startsWith("file://")) {
+            holder.imgProduct.setImageURI(Uri.parse(product.imagePath))
+        } else {
+            val resId = product.imagePath.toIntOrNull() ?: R.mipmap.ic_launcher
+            holder.imgProduct.setImageResource(resId)
+        }
         holder.tvProductName.text = product.name
         holder.tvProductPrice.text = "Rp %,d".format(product.price.toInt()).replace(',', '.')
         holder.ratingBar.rating = product.rating

@@ -17,20 +17,15 @@ object ProductRepository {
     }
 
     fun updateSoldCount(productId: Int, quantity: Int) {
-        val product = getProductById(productId)
-        product?.let {
+        getProductById(productId)?.let {
             it.soldCount += quantity
         }
     }
 
     fun deleteProduct(productId: Int) {
-        val list = ProductDummyData.getProducts() as MutableList
-        val iterator = list.iterator()
-        while (iterator.hasNext()) {
-            if (iterator.next().id == productId) {
-                iterator.remove()
-                break
-            }
+        val list = ProductDummyData.getProducts()
+        if (list is MutableList) {
+            list.removeAll { it.id == productId }
         }
     }
 }

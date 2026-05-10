@@ -16,6 +16,10 @@ object CartManager {
         }
     }
 
+    fun removeFromCart(item: CartItem) {
+        cartList.remove(item)
+    }
+
     fun checkoutSelectedItems() {
         val selectedItems = cartList.filter { it.isSelected }
 

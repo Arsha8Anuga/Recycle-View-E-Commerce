@@ -7,7 +7,7 @@ data class Product(
     val name: String,
     val price: Double,
     val rating: Float,
-    val imageResId: Int,
+    val imagePath: String,
     val description: String,
     var soldCount: Int
 ) : Serializable

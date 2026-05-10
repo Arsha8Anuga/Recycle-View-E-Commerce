@@ -1,11 +1,13 @@
 package com.example.techcart.adapter
 
+import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.*
-import androidx.recyclerview.widget.RecyclerView
 import com.example.techcart.R
+import androidx.recyclerview.widget.RecyclerView
+import com.example.techcart.data.CartManager
 import com.example.techcart.model.CartItem
 
 class CartAdapter(
@@ -33,12 +35,20 @@ class CartAdapter(
     override fun onBindViewHolder(holder: CartViewHolder, position: Int) {
         val item = cartItems[position]
 
-        holder.imgCart.setImageResource(item.product.imageResId)
+        val imagePath = item.product.imagePath
+        if (imagePath.startsWith("content://") || imagePath.startsWith("file://")) {
+            holder.imgCart.setImageURI(Uri.parse(imagePath))
+        } else {
+            val resId = imagePath.toIntOrNull() ?: R.mipmap.ic_launcher
+            holder.imgCart.setImageResource(resId)
+        }
+
         holder.tvName.text = item.product.name
         holder.tvPrice.text = "Rp %,d".format(item.product.price.toInt()).replace(',', '.')
         holder.tvQty.text = item.quantity.toString()
-        holder.cbSelect.isChecked = item.isSelected
 
+        holder.cbSelect.setOnCheckedChangeListener(null)
+        holder.cbSelect.isChecked = item.isSelected
         holder.cbSelect.setOnCheckedChangeListener { _, isChecked ->
             item.isSelected = isChecked
             onCartChanged()
@@ -59,7 +69,8 @@ class CartAdapter(
         }
 
         holder.btnDelete.setOnClickListener {
-            (cartItems as MutableList).removeAt(position)
+            CartManager.removeFromCart(item)
+
             notifyItemRemoved(position)
             notifyItemRangeChanged(position, cartItems.size)
             onCartChanged()
